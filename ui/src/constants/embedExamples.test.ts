@@ -10,11 +10,11 @@ type HeadlessWidget = {
     sendMessage: (text: string) => Promise<unknown[]>;
 };
 
-type WidgetWindow = Window & { DograhWidget?: HeadlessWidget };
+type WidgetWindow = Window & { ConversoWidget?: HeadlessWidget };
 
 describe("headless chat embed example", () => {
     afterEach(() => {
-        delete (window as WidgetWindow).DograhWidget;
+        delete (window as WidgetWindow).ConversoWidget;
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
         document.body.innerHTML = "";
@@ -46,7 +46,7 @@ describe("headless chat embed example", () => {
         expect(onChatStateChange).not.toHaveBeenCalled();
         expect(onMessage).not.toHaveBeenCalled();
 
-        (window as WidgetWindow).DograhWidget = widget;
+        (window as WidgetWindow).ConversoWidget = widget;
         document.getElementById("dograh-widget")?.dispatchEvent(new Event("load"));
 
         expect(onChatStateChange).toHaveBeenCalledOnce();

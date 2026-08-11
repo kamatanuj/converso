@@ -48,82 +48,78 @@
 
 :root {
   --radius: 0.625rem;
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  /* Single restrained warm accent — used only on primary CTAs + focus rings. */
-  --cta: oklch(0.72 0.15 65);
-  --cta-foreground: oklch(0.16 0.02 60);
-  /* Giant faded "dograh" wordmark (authentic Proxima Nova letterforms traced
-     from the brand logo PNG — the font is commercial, so the lettering ships
-     as static artwork in /public; fill + 0.9% opacity are baked into the
-     files). Theme-switched here; consumed by .app-surface and .auth-imprint. */
+  /* D-insights LifeOS light theme — exact LifeOS colors */
+  --background: #f0f2f5;
+  --foreground: #0d2745;
+  --card: #ffffff;
+  --card-foreground: #0d2745;
+  --popover: #ffffff;
+  --popover-foreground: #0d2745;
+  --primary: #1a5276;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ecf0;
+  --secondary-foreground: #0d2745;
+  --muted: #e8ecf0;
+  --muted-foreground: #6b7c8c;
+  --accent: #e8ecf0;
+  --accent-foreground: #0d2745;
+  --destructive: #e74c3c;
+  --border: #d1d9e0;
+  --input: #d1d9e0;
+  --ring: #3498db;
+  --chart-1: #1a5276;
+  --chart-2: #3498db;
+  --chart-3: #27ae60;
+  --chart-4: #f39c12;
+  --chart-5: #e74c3c;
+  --sidebar: #0d2745;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #3498db;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1e3a5f;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1e3a5f;
+  --sidebar-ring: #3498db;
+  --cta: #3498db;
+  --cta-foreground: #ffffff;
   --brand-imprint: url("/brand-imprint-light.svg");
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  /* Warm accent, slightly brighter against the near-black surfaces. */
-  --cta: oklch(0.78 0.16 67);
-  --cta-foreground: oklch(0.16 0.02 60);
+  /* D-insights LifeOS dark theme — navy #0d2745 surfaces */
+  --background: #0d2745;
+  --foreground: #f0f2f5;
+  --card: #1a3556;
+  --card-foreground: #f0f2f5;
+  --popover: #1a3556;
+  --popover-foreground: #f0f2f5;
+  --primary: #3498db;
+  --primary-foreground: #0d2745;
+  --secondary: #1e3a5f;
+  --secondary-foreground: #f0f2f5;
+  --muted: #1e3a5f;
+  --muted-foreground: #8ba8c4;
+  --accent: #1e3a5f;
+  --accent-foreground: #f0f2f5;
+  --destructive: #e74c3c;
+  --border: rgba(255,255,255,0.1);
+  --input: rgba(255,255,255,0.15);
+  --ring: #3498db;
+  --chart-1: #3498db;
+  --chart-2: #27ae60;
+  --chart-3: #f39c12;
+  --chart-4: #e74c3c;
+  --chart-5: #1a5276;
+  --sidebar: #0d2745;
+  --sidebar-foreground: #f0f2f5;
+  --sidebar-primary: #3498db;
+  --sidebar-primary-foreground: #0d2745;
+  --sidebar-accent: #1e3a5f;
+  --sidebar-accent-foreground: #f0f2f5;
+  --sidebar-border: rgba(255,255,255,0.1);
+  --sidebar-ring: #3498db;
+  --cta: #3498db;
+  --cta-foreground: #0d2745;
   --brand-imprint: url("/brand-imprint-dark.svg");
 }
 
@@ -252,7 +248,7 @@
     }
   }
   .dark .app-surface {
-    background-color: oklch(0.165 0.002 80);
+    background-color: oklch(0.18 0.03 240);
   }
 
   /* Giant faded "dograh" imprint for the auth pages (applied to the AuthShell
@@ -285,7 +281,7 @@
    a 1px highlight line plus an inner bloom fading rightwards. */
 .dark .app-sidebar-dock [data-slot="sidebar-inner"] {
   border-color: rgb(255 255 255 / 0.1);
-  background-color: oklch(0.18 0.002 80);
+  background-color: oklch(0.22 0.03 240);
   box-shadow:
     inset 1px 0 0 rgb(255 255 255 / 0.1),
     inset 3px 0 6px -4px rgb(255 255 255 / 0.08),
@@ -313,7 +309,7 @@
    amber underline on focus. Applied by LeadModalShell; CaptchaChallenge
    reuses slab + underline. */
 .dark .lead-form-slab {
-  background-color: oklch(0.215 0 0);
+  background-color: oklch(0.25 0.03 240);
   border-color: rgb(255 255 255 / 0.1);
 }
 /* Muted, compact labels — the big white default labels read amateurish. */
@@ -362,3 +358,71 @@
   box-shadow: none;
   border-bottom-color: var(--cta);
 }
+
+/* === LIFEOS SIDEBAR/MAIN SEPARATION === */
+/* Sidebar: always navy #0d2745, Main: always light #f0f2f5 */
+/* In dark mode, only the sidebar changes, main content stays light (LifeOS style) */
+.dark {
+  --background: #f0f2f5;
+  --foreground: #0d2745;
+  --card: #ffffff;
+  --card-foreground: #0d2745;
+  --popover: #ffffff;
+  --popover-foreground: #0d2745;
+  --muted: #e8ecf0;
+  --muted-foreground: #6b7c8c;
+  --accent: #e8ecf0;
+  --accent-foreground: #0d2745;
+  --border: #d1d9e0;
+  --input: #d1d9e0;
+  --secondary: #e8ecf0;
+  --secondary-foreground: #0d2745;
+  --destructive: #e74c3c;
+  --ring: #3498db;
+  --cta: #3498db;
+  --cta-foreground: #ffffff;
+}
+
+.dark .app-surface {
+  background-color: #f0f2f5 !important;
+}
+
+.dark .app-sidebar-dock [data-slot="sidebar-inner"] {
+  background-color: #0d2745 !important;
+  border-color: #1e3a5f !important;
+}
+
+.dark .card-weave {
+  background-color: #ffffff !important;
+  border-top-color: #e8ecf0 !important;
+  background-image: none !important;
+}
+/* === END LIFEOS SEPARATION === */
+
+/* === D-INSIGHTS ROTATING LOGO === */
+.di-logo-spin {
+  perspective: 100px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.di-logo-spin img {
+  animation: diLogoRotate3d 14s linear infinite;
+  transform-style: preserve-3d;
+}
+/* CSS-only fallback: target sidebar header logo */
+a[href="/"] img[src*="di-mark"] {
+  animation: diLogoRotate3d 14s linear infinite;
+  transform-style: preserve-3d;
+  perspective: 100px;
+}
+/* Login page logo */
+.login-logo img, img[src*="di-logo"]:not([src*="inverse"]) {
+  animation: diLogoRotate3d 14s linear infinite;
+  transform-style: preserve-3d;
+}
+@keyframes diLogoRotate3d {
+  from { transform: rotateY(0deg) rotateX(8deg); }
+  to { transform: rotateY(360deg) rotateX(8deg); }
+}
+/* === END ROTATING LOGO === */

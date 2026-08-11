@@ -77,9 +77,9 @@ services:
     networks:
       - app-network
 
-  dograh-init:
+  converso-init:
     image: bash:5.2
-    container_name: dograh_init
+    container_name: converso_init
     profiles: ["remote", "local-turn"]
     environment:
       ENVIRONMENT: "${ENVIRONMENT:-local}"
@@ -95,17 +95,17 @@ services:
       - ./scripts:/workspace/scripts:ro
       - ./deploy:/workspace/deploy:ro
       - ./certs:/certs:ro
-      - nginx-generated:/generated/nginx
+      - converso_nginx-generated:/generated/nginx
       - coturn-generated:/generated/coturn
     command:
-      - /workspace/scripts/run_dograh_init.sh
+      - /workspace/scripts/run_converso_init.sh
 
   nginx:
     image: nginx:alpine
     container_name: nginx_https
     profiles: ["remote"]
     depends_on:
-      dograh-init:
+      converso-init:
         condition: service_completed_successfully
       ui:
         condition: service_started
@@ -113,7 +113,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - nginx-generated:/etc/nginx/conf.d:ro
+      - converso_nginx-generated:/etc/nginx/conf.d:ro
       - ./certs:/etc/nginx/certs:ro
     networks:
       - app-network
@@ -124,7 +124,7 @@ services:
     restart: unless-stopped
     profiles: ["remote", "local-turn"]
     depends_on:
-      dograh-init:
+      converso-init:
         condition: service_completed_successfully
     ports:
       - "3478:3478/udp"
@@ -273,7 +273,9 @@ services:
       - app-network
 
   ui:
-    image: ${REGISTRY:-dograhai}/dograh-ui:latest
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
     environment:
       # Bind the Next.js standalone server to all interfaces
       HOSTNAME: "0.0.0.0"
@@ -343,7 +345,7 @@ volumes:
   redis_data:
   minio-data:
     driver: local
-  nginx-generated:
+  converso_nginx-generated:
     driver: local
   coturn-generated:
     driver: local

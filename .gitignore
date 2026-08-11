@@ -27,3 +27,9 @@ node_modules/
 .superpowers/
 docs/superpowers/
 .gstack/
+
+# SSL certificates
+*.crt
+*.key
+*.pem
+*.backup-*

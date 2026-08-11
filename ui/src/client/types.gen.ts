@@ -572,7 +572,7 @@ export type ByokPipelineAiModelConfiguration = {
         provider: 'azure';
     } & AzureLlmService) | ({
         provider: 'dograh';
-    } & DograhLlmService) | ({
+    } & ConversoLlmService) | ({
         provider: 'aws_bedrock';
     } & AwsBedrockLlmConfiguration) | ({
         provider: 'speaches';
@@ -600,7 +600,7 @@ export type ByokPipelineAiModelConfiguration = {
         provider: 'inworld';
     } & InworldTtsConfiguration) | ({
         provider: 'dograh';
-    } & DograhTtsService) | ({
+    } & ConversoTtsService) | ({
         provider: 'sarvam';
     } & SarvamTtsConfiguration) | ({
         provider: 'camb';
@@ -632,7 +632,7 @@ export type ByokPipelineAiModelConfiguration = {
         provider: 'google';
     } & GoogleSttConfiguration) | ({
         provider: 'dograh';
-    } & DograhSttService) | ({
+    } & ConversoSttService) | ({
         provider: 'speechmatics';
     } & SpeechmaticsSttConfiguration) | ({
         provider: 'sarvam';
@@ -662,7 +662,7 @@ export type ByokPipelineAiModelConfiguration = {
         provider: 'azure';
     } & AzureOpenAiEmbeddingsConfiguration) | ({
         provider: 'dograh';
-    } & DograhEmbeddingsConfiguration) | null;
+    } & ConversoEmbeddingsConfiguration) | null;
 };
 
 /**
@@ -704,7 +704,7 @@ export type ByokRealtimeAiModelConfiguration = {
         provider: 'azure';
     } & AzureLlmService) | ({
         provider: 'dograh';
-    } & DograhLlmService) | ({
+    } & ConversoLlmService) | ({
         provider: 'aws_bedrock';
     } & AwsBedrockLlmConfiguration) | ({
         provider: 'speaches';
@@ -726,7 +726,7 @@ export type ByokRealtimeAiModelConfiguration = {
         provider: 'azure';
     } & AzureOpenAiEmbeddingsConfiguration) | ({
         provider: 'dograh';
-    } & DograhEmbeddingsConfiguration) | null;
+    } & ConversoEmbeddingsConfiguration) | null;
 };
 
 /**
@@ -1789,7 +1789,7 @@ export type CurrentUsageResponse = {
      */
     period_end: string;
     /**
-     * Used Dograh Tokens
+     * Used Converso Tokens
      */
     used_dograh_tokens: number;
     /**
@@ -1863,7 +1863,7 @@ export type DailyUsageBreakdownResponse = {
      */
     total_cost_usd?: number | null;
     /**
-     * Total Dograh Tokens
+     * Total Converso Tokens
      */
     total_dograh_tokens: number;
     /**
@@ -1889,7 +1889,7 @@ export type DailyUsageItem = {
      */
     cost_usd?: number | null;
     /**
-     * Dograh Tokens
+     * Converso Tokens
      */
     dograh_tokens: number;
     /**
@@ -2191,9 +2191,9 @@ export type DocumentUploadResponseSchema = {
 };
 
 /**
- * Dograh
+ * Converso
  */
-export type DograhEmbeddingsConfiguration = {
+export type ConversoEmbeddingsConfiguration = {
     /**
      * Provider
      */
@@ -2205,15 +2205,15 @@ export type DograhEmbeddingsConfiguration = {
     /**
      * Model
      *
-     * Dograh-managed embedding model.
+     * Converso-managed embedding model.
      */
     model?: string;
 };
 
 /**
- * Dograh
+ * Converso
  */
-export type DograhLlmService = {
+export type ConversoLlmService = {
     /**
      * Provider
      */
@@ -2225,15 +2225,15 @@ export type DograhLlmService = {
     /**
      * Model
      *
-     * Dograh-hosted model tier.
+     * Converso-hosted model tier.
      */
     model?: string;
 };
 
 /**
- * DograhManagedAIModelConfiguration
+ * ConversoManagedAIModelConfiguration
  */
-export type DograhManagedAiModelConfiguration = {
+export type ConversoManagedAiModelConfiguration = {
     /**
      * Api Key
      */
@@ -2253,9 +2253,9 @@ export type DograhManagedAiModelConfiguration = {
 };
 
 /**
- * Dograh
+ * Converso
  */
-export type DograhSttService = {
+export type ConversoSttService = {
     /**
      * Provider
      */
@@ -2267,7 +2267,7 @@ export type DograhSttService = {
     /**
      * Model
      *
-     * Dograh STT tier.
+     * Converso STT tier.
      */
     model?: string;
     /**
@@ -2279,9 +2279,9 @@ export type DograhSttService = {
 };
 
 /**
- * Dograh
+ * Converso
  */
-export type DograhTtsService = {
+export type ConversoTtsService = {
     /**
      * Provider
      */
@@ -2293,7 +2293,7 @@ export type DograhTtsService = {
     /**
      * Model
      *
-     * Dograh TTS tier.
+     * Converso TTS tier.
      */
     model?: string;
     /**
@@ -2799,7 +2799,7 @@ export type GoogleTtsConfiguration = {
     /**
      * Model
      *
-     * Google Cloud low-latency TTS engine. Dograh maps this to Pipecat's streaming Google TTS service for Chirp 3 HD and Journey voices.
+     * Google Cloud low-latency TTS engine. Converso maps this to Pipecat's streaming Google TTS service for Chirp 3 HD and Journey voices.
      */
     model?: string;
     /**
@@ -3105,7 +3105,7 @@ export type HttpApiConfig = {
     /**
      * Preset Parameters
      *
-     * Parameters injected by Dograh from fixed values or workflow context templates.
+     * Parameters injected by Converso from fixed values or workflow context templates.
      */
     preset_parameters?: Array<PresetToolParameter> | null;
     /**
@@ -3199,7 +3199,7 @@ export type HttpTransferResolverConfig = {
     /**
      * Wait Message
      *
-     * Optional short message played while Dograh resolves routing.
+     * Optional short message played while Converso resolves routing.
      */
     wait_message?: string | null;
     /**
@@ -3211,7 +3211,7 @@ export type HttpTransferResolverConfig = {
     /**
      * Preset Parameters
      *
-     * Parameters injected by Dograh from fixed values or workflow context templates.
+     * Parameters injected by Converso from fixed values or workflow context templates.
      */
     preset_parameters?: Array<PresetToolParameter> | null;
 };
@@ -4322,7 +4322,7 @@ export type OrganizationAiModelConfigurationV2 = {
      * Mode
      */
     mode: 'dograh' | 'byok';
-    dograh?: DograhManagedAiModelConfiguration | null;
+    dograh?: ConversoManagedAiModelConfiguration | null;
     byok?: ByokaiModelConfiguration | null;
 };
 
@@ -4600,7 +4600,7 @@ export type PlivoConfigurationResponse = {
 /**
  * PresetToolParameter
  *
- * A parameter injected by Dograh at runtime.
+ * A parameter injected by Converso at runtime.
  */
 export type PresetToolParameter = {
     /**
@@ -6736,7 +6736,7 @@ export type UsageHistoryResponse = {
      */
     runs: Array<WorkflowRunUsageResponse>;
     /**
-     * Total Dograh Tokens
+     * Total Converso Tokens
      */
     total_dograh_tokens: number;
     /**
@@ -7629,7 +7629,7 @@ export type WorkflowRunUsageResponse = {
      */
     created_at: string;
     /**
-     * Dograh Token Usage
+     * Converso Token Usage
      */
     dograh_token_usage: number;
     /**
@@ -15047,9 +15047,9 @@ export type ActiveCallsApiV1HealthActiveCallsGetData = {
     body?: never;
     headers?: {
         /**
-         * X-Dograh-Devops-Secret
+         * X-Converso-Devops-Secret
          */
-        'X-Dograh-Devops-Secret'?: string | null;
+        'X-Converso-Devops-Secret'?: string | null;
     };
     path?: never;
     query?: never;
@@ -15082,9 +15082,9 @@ export type AutoscaleMetricApiV1HealthAutoscaleMetricGetData = {
     body?: never;
     headers?: {
         /**
-         * X-Dograh-Devops-Secret
+         * X-Converso-Devops-Secret
          */
-        'X-Dograh-Devops-Secret'?: string | null;
+        'X-Converso-Devops-Secret'?: string | null;
     };
     path?: never;
     query?: {

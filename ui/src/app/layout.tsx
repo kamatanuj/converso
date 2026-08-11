@@ -29,8 +29,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Dograh",
-  description: "Open Source Voice Assistant Workflow Builder",
+  title: "Converso — Voice AI Platform",
+  description: "AI Voice Assistant Platform by D-insights",
 };
 
 export default function RootLayout({

@@ -327,7 +327,15 @@ export function AppSidebar() {
               className="notranslate flex items-center gap-2 px-1"
               translate="no"
             >
-              <BrandLogo mark className="h-6" />
+              <div className="di-logo-spin">
+                <BrandLogo mark className="h-8" />
+              </div>
+              <span
+                className="notranslate text-sm font-semibold text-foreground"
+                translate="no"
+              >
+                D-insights
+              </span>
               {versionInfo && (
                 <span
                   className="notranslate text-xs font-normal text-muted-foreground"

@@ -9,7 +9,7 @@ const widgetSource = readFileSync(
 );
 
 type WidgetWindow = Window & {
-    DograhWidget?: {
+    ConversoWidget?: {
         init: () => Promise<void>;
         start: () => Promise<void>;
         startChat: () => Promise<void>;
@@ -84,13 +84,13 @@ async function loadWidget(fetchMock: ReturnType<typeof createFetchMock>) {
     window.eval(widgetSource);
     await flushMicrotasks();
 
-    const widget = (window as WidgetWindow).DograhWidget;
+    const widget = (window as WidgetWindow).ConversoWidget;
     expect(widget).toBeDefined();
     if (fetchMock.mock.calls.length === 0) {
         await widget?.init();
     }
     await flushMicrotasks();
-    return widget as NonNullable<WidgetWindow['DograhWidget']>;
+    return widget as NonNullable<WidgetWindow['ConversoWidget']>;
 }
 
 describe('public embed widget chat lifecycle', () => {
@@ -104,7 +104,7 @@ describe('public embed widget chat lifecycle', () => {
     });
 
     afterEach(() => {
-        delete (window as WidgetWindow).DograhWidget;
+        delete (window as WidgetWindow).ConversoWidget;
         vi.useRealTimers();
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
@@ -216,7 +216,7 @@ describe('public embed widget chat lifecycle', () => {
 
         window.eval(widgetSource);
         await flushMicrotasks();
-        const widget = (window as WidgetWindow).DograhWidget;
+        const widget = (window as WidgetWindow).ConversoWidget;
         expect(widget).toBeDefined();
 
         const startPromise = widget?.start();

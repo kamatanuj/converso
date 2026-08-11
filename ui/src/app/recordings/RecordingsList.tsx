@@ -144,6 +144,43 @@ export default function RecordingsList({ refreshKey }: { refreshKey?: number }) 
         );
     });
 
+    // Group recordings by day (YYYY-MM-DD)
+    const recordingsByDay: { date: string; items: RecordingResponseSchema[] }[] = [];
+    const dayMap = new Map<string, RecordingResponseSchema[]>();
+    filteredRecordings.forEach((rec) => {
+        const dateKey = new Date(rec.created_at).toLocaleDateString("en-US", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+        });
+        if (!dayMap.has(dateKey)) dayMap.set(dateKey, []);
+        dayMap.get(dateKey)!.push(rec);
+    });
+    dayMap.forEach((items, date) => {
+        recordingsByDay.push({ date, items });
+    });
+
+    // Pagination
+    const PAGE_SIZE = 10;
+    const [currentPage, setCurrentPage] = useState(1);
+    const totalPages = Math.ceil(filteredRecordings.length / PAGE_SIZE);
+    const paginatedDays: { date: string; items: RecordingResponseSchema[] }[] = [];
+    let itemCount = 0;
+    let pageStart = (currentPage - 1) * PAGE_SIZE;
+    let pageEnd = pageStart + PAGE_SIZE;
+    for (const day of recordingsByDay) {
+        if (itemCount >= pageEnd) break;
+        const dayStart = itemCount;
+        const dayEnd = itemCount + day.items.length;
+        if (dayEnd > pageStart && dayStart < pageEnd) {
+            const sliceStart = Math.max(0, pageStart - dayStart);
+            const sliceEnd = Math.min(day.items.length, pageEnd - dayStart);
+            paginatedDays.push({ date: day.date, items: day.items.slice(sliceStart, sliceEnd) });
+        }
+        itemCount = dayEnd;
+    }
+
     if (isLoading && recordings.length === 0) {
         return (
             <div className="space-y-4">
@@ -195,8 +232,8 @@ export default function RecordingsList({ refreshKey }: { refreshKey?: number }) 
             <div className="text-sm text-muted-foreground">
                 {filteredRecordings.length} recording{filteredRecordings.length !== 1 ? "s" : ""}
                 {searchQuery && ` matching "${searchQuery}"`}
+                {totalPages > 1 && ` — Page ${currentPage} of ${totalPages}`}
             </div>
-
             {/* Recordings List */}
             {filteredRecordings.length === 0 ? (
                 <div className="text-center py-12">
@@ -208,112 +245,65 @@ export default function RecordingsList({ refreshKey }: { refreshKey?: number }) 
                     </p>
                 </div>
             ) : (
-                <div className="space-y-3">
-                    {filteredRecordings.map((rec) => {
-                        const filename = (rec.metadata?.original_filename as string) || "";
-                        const isEditing = editingId === rec.recording_id;
-
-                        return (
-                            <div
-                                key={rec.recording_id}
-                                className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
-                            >
-                                <div className="flex items-center gap-4 flex-1 min-w-0">
-                                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                                        <AudioLines className="w-5 h-5 text-primary" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        {/* Recording ID (editable) */}
-                                        <div className="flex items-center gap-2 mb-1">
-                                            {isEditing ? (
-                                                <div className="flex items-center gap-1 flex-wrap">
-                                                    <Input
-                                                        value={editValue}
-                                                        onChange={(e) => { setEditValue(e.target.value); setEditError(null); }}
-                                                        onKeyDown={(e) => {
-                                                            if (e.key === "Enter") saveRecordingId(rec);
-                                                            if (e.key === "Escape") cancelEditing();
-                                                        }}
-                                                        className={`h-7 text-sm font-mono w-48 ${editError ? "border-destructive" : ""}`}
-                                                        maxLength={64}
-                                                        autoFocus
-                                                    />
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="h-7 w-7 p-0"
-                                                        onClick={() => saveRecordingId(rec)}
-                                                    >
-                                                        <Check className="w-3.5 h-3.5" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="h-7 w-7 p-0"
-                                                        onClick={cancelEditing}
-                                                    >
-                                                        <X className="w-3.5 h-3.5" />
-                                                    </Button>
-                                                    {editError && (
-                                                        <span className="text-xs text-destructive">{editError}</span>
-                                                    )}
-                                                </div>
-                                            ) : (
-                                                <div className="flex items-center gap-1.5">
-                                                    <code className="text-sm font-mono bg-muted px-1.5 py-0.5 rounded truncate max-w-[250px]">
-                                                        {rec.recording_id}
-                                                    </code>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="h-6 px-1.5 text-xs text-muted-foreground gap-1"
-                                                        onClick={() => startEditing(rec)}
-                                                    >
-                                                        <Pencil className="w-3 h-3" />
-                                                        Edit ID
-                                                    </Button>
-                                                </div>
-                                            )}
-                                        </div>
-                                        {/* Filename */}
-                                        {filename && (
-                                            <p className="text-xs text-muted-foreground mb-0.5 truncate max-w-[300px]">
-                                                {filename}
-                                            </p>
-                                        )}
-                                        {/* Transcript */}
-                                        <p className="text-sm text-muted-foreground line-clamp-1 mb-1">
-                                            {rec.transcript}
-                                        </p>
-                                        <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
-                                            <span>{formatDateTime(rec.created_at, organizationTimezone)}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-1 shrink-0 ml-2">
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => handlePlay(rec)}
-                                    >
-                                        {playingId === rec.recording_id ? (
-                                            <Pause className="w-4 h-4" />
-                                        ) : (
-                                            <Play className="w-4 h-4" />
-                                        )}
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => handleDelete(rec.recording_id)}
-                                        className="text-destructive hover:text-destructive/90"
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                    </Button>
-                                </div>
+                <div className="space-y-6">
+                    {paginatedDays.map((day) => (
+                        <div key={day.date}>
+                            <div className="flex items-center gap-3 mb-3 pb-2 border-b border-border">
+                                <h3 className="text-sm font-semibold text-foreground">{day.date}</h3>
+                                <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                                    {day.items.length} recording{day.items.length !== 1 ? "s" : ""}
+                                </span>
                             </div>
-                        );
-                    })}
+                            <div className="space-y-3">
+                                {day.items.map((rec) => {
+                                    const filename = (rec.metadata?.original_filename as string) || "";
+                                    const isEditing = editingId === rec.recording_id;
+                                    return (
+                                        <div key={rec.recording_id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
+                                            <div className="flex items-center gap-4 flex-1 min-w-0">
+                                                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                                                    <AudioLines className="w-5 h-5 text-primary" />
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <div className="flex items-center gap-2 mb-1">
+                                                        {isEditing ? (
+                                                            <div className="flex items-center gap-1 flex-wrap">
+                                                                <Input value={editValue} onChange={(e) => { setEditValue(e.target.value); setEditError(null); }} onKeyDown={(e) => { if (e.key === "Enter") saveRecordingId(rec); if (e.key === "Escape") cancelEditing(); }} className={`h-7 text-sm font-mono w-48 ${editError ? "border-destructive" : ""}`} maxLength={64} autoFocus />
+                                                                <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => saveRecordingId(rec)}><Check className="w-3.5 h-3.5" /></Button>
+                                                                <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={cancelEditing}><X className="w-3.5 h-3.5" /></Button>
+                                                                {editError && <span className="text-xs text-destructive">{editError}</span>}
+                                                            </div>
+                                                        ) : (
+                                                            <div className="flex items-center gap-1.5">
+                                                                <code className="text-sm font-mono bg-muted px-1.5 py-0.5 rounded truncate max-w-[250px]">{rec.recording_id}</code>
+                                                                <Button variant="ghost" size="sm" className="h-6 px-1.5 text-xs text-muted-foreground gap-1" onClick={() => startEditing(rec)}><Pencil className="w-3 h-3" /> Edit ID</Button>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    {filename && <p className="text-xs text-muted-foreground mb-0.5 truncate max-w-[300px]">{filename}</p>}
+                                                    <div className="text-sm text-muted-foreground mb-1 max-h-[120px] overflow-y-auto whitespace-pre-wrap break-words border rounded-md p-2 bg-muted/30">{rec.transcript}</div>
+                                                    <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                                                        <span>{formatDateTime(rec.created_at, organizationTimezone)}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-1 shrink-0 ml-2">
+                                                <Button variant="ghost" size="sm" onClick={() => handlePlay(rec)}>{playingId === rec.recording_id ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}</Button>
+                                                <Button variant="ghost" size="sm" onClick={() => handleDelete(rec.recording_id)} className="text-destructive hover:text-destructive/90"><Trash2 className="w-4 h-4" /></Button>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                    {totalPages > 1 && (
+                        <div className="flex items-center justify-center gap-4 pt-4">
+                            <Button variant="outline" size="sm" onClick={() => { setCurrentPage(p => Math.max(1, p - 1)); stopPlayback(); }} disabled={currentPage === 1}>← Previous</Button>
+                            <span className="text-sm text-muted-foreground">Page {currentPage} of {totalPages}</span>
+                            <Button variant="outline" size="sm" onClick={() => { setCurrentPage(p => Math.min(totalPages, p + 1)); stopPlayback(); }} disabled={currentPage === totalPages}>Next →</Button>
+                        </div>
+                    )}
                 </div>
             )}
         </div>

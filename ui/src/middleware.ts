@@ -9,7 +9,7 @@ const OSS_TOKEN_COOKIE = 'dograh_auth_token';
 // `/embed` serves the public website widget (e.g. /embed/dograh-widget.js),
 // which must be fetchable without a session cookie so third-party sites can
 // embed it — otherwise the middleware 307-redirects the asset to /auth/login.
-const PUBLIC_PATHS = ['/auth/login', '/auth/signup', '/embed'];
+const PUBLIC_PATHS = ['/auth/login', '/auth/signup', '/embed', '/docs'];
 
 let cachedAuthProvider: string | null = null;
 
@@ -82,6 +82,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * - public static assets (anything with a file extension, e.g. /dograh-logo.png)
      */
-    '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|otf)).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|docs|.*\\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|otf|html|css|json)).*)',
   ],
 };
