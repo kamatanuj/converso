@@ -24,7 +24,7 @@ import { VoiceSelectorModal } from "@/components/VoiceSelectorModal";
 import { LANGUAGE_DISPLAY_NAMES } from "@/constants/languages";
 import { formatRoundingPolicy } from "@/lib/billingDisplay";
 
-type ModelMode = "realtime" | "Converso" | "byok";
+type ModelMode = "realtime" | "dograh" | "byok";
 
 // Sentinel language value for "Multilingual (Auto-detect)".
 const MULTILINGUAL_LANGUAGE_CODE = "multi";
@@ -98,7 +98,7 @@ function isConversoEffectiveConfig(config: Record<string, unknown> | null | unde
     const llm = asRecord(config.llm);
     const tts = asRecord(config.tts);
     const stt = asRecord(config.stt);
-    return llm?.provider === "Converso" && tts?.provider === "Converso" && stt?.provider === "Converso";
+    return llm?.provider === "dograh" && tts?.provider === "dograh" && stt?.provider === "dograh";
 }
 
 function byokDefaults(defaults: ModelConfigurationDefaultsV2): ServiceConfigurationDefaults {
@@ -172,7 +172,7 @@ function getByokInitialConfig(
         return matchesTab(byokConfiguration) ? byokConfiguration : emptyByokInitialConfig(wantRealtime);
     }
 
-    if (configuration?.mode === "Converso" || isConversoEffectiveConfig(effectiveConfiguration)) {
+    if (configuration?.mode === "dograh" || isConversoEffectiveConfig(effectiveConfiguration)) {
         return emptyByokInitialConfig(wantRealtime);
     }
 
@@ -186,7 +186,7 @@ function buildConversoState(
     effectiveConfiguration: Record<string, unknown> | null,
 ): ConversoFormState {
     const fallback = defaults.dograh.defaults;
-    const configuredConverso = configuration?.mode === "Converso" ? asRecord(configuration.dograh) : null;
+    const configuredConverso = configuration?.mode === "dograh" ? asRecord(configuration.dograh) : null;
     if (configuredConverso) {
         return {
             api_key: String(configuredConverso.api_key || ""),
@@ -220,11 +220,11 @@ function preferredMode(
     configuration: Record<string, unknown> | null,
     effectiveConfiguration: Record<string, unknown> | null,
 ): ModelMode {
-    if (configuration?.mode === "Converso") return "Converso";
+    if (configuration?.mode === "dograh") return "dograh";
     if (configuration?.mode === "byok") {
         return asRecord(configuration.byok)?.mode === "realtime" ? "realtime" : "byok";
     }
-    if (isConversoEffectiveConfig(effectiveConfiguration)) return "Converso";
+    if (isConversoEffectiveConfig(effectiveConfiguration)) return "dograh";
     return Boolean(effectiveConfiguration?.is_realtime) ? "realtime" : "byok";
 }
 
@@ -257,7 +257,7 @@ function requireByokService(
     if (
         !serviceConfiguration
         || !serviceConfiguration.provider
-        || serviceConfiguration.provider === "Converso"
+        || serviceConfiguration.provider === "dograh"
         || !hasRequiredApiKey(service, serviceConfiguration, defaults)
     ) {
         throw new Error(`${service} configuration is required`);
@@ -267,7 +267,7 @@ function requireByokService(
 
 function optionalByokService(config: Record<string, unknown>, service: ServiceSegment): Record<string, unknown> | undefined {
     const serviceConfiguration = asRecord(config[service]);
-    if (!serviceConfiguration?.provider || serviceConfiguration.provider === "Converso") return undefined;
+    if (!serviceConfiguration?.provider || serviceConfiguration.provider === "dograh") return undefined;
     return serviceConfiguration;
 }
 
@@ -358,7 +358,7 @@ export function AIModelConfigurationV2Editor({
     submitLabel = "Save Configuration",
 }: AIModelConfigurationV2EditorProps) {
     const defaultsForByok = useMemo(() => byokDefaults(defaults), [defaults]);
-    const [mode, setMode] = useState<ModelMode>("Converso");
+    const [mode, setMode] = useState<ModelMode>("dograh");
     const [dograh, setConverso] = useState<ConversoFormState>(() => ({
         api_key: "",
         voice: defaults.dograh.defaults.voice,
@@ -403,7 +403,7 @@ export function AIModelConfigurationV2Editor({
             }
             await onSave({
                 version: 2,
-                mode: "Converso",
+                mode: "dograh",
                 dograh: {
                     api_key: dograh.api_key.trim(),
                     voice: dograh.voice,
@@ -460,7 +460,7 @@ export function AIModelConfigurationV2Editor({
             <Tabs value={mode} onValueChange={(value) => setMode(value as ModelMode)} className="space-y-6">
                 <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="realtime">Speech to Speech</TabsTrigger>
-                    <TabsTrigger value="Converso">Converso</TabsTrigger>
+                    <TabsTrigger value="dograh">Converso</TabsTrigger>
                     <TabsTrigger value="byok">BYOK</TabsTrigger>
                 </TabsList>
 
@@ -481,12 +481,12 @@ export function AIModelConfigurationV2Editor({
                     <ThirdPartyProviderNotice />
                 </TabsContent>
 
-                <TabsContent value="Converso" className="mt-0">
+                <TabsContent value="dograh" className="mt-0">
                     <p className="mb-4 text-sm text-muted-foreground">
                         D-insights provides a managed transcriber, LLM, and voice pipeline. Select a voice and language while D-insights manages the underlying model providers.{" "}
                         We offer custom pricing and a 15-second pulse with a monthly commitment.{" "}
                         <a
-                            href="https://www.dograh.com/contact"
+                            href="https://www.converso.com/contact"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="underline"
@@ -502,7 +502,7 @@ export function AIModelConfigurationV2Editor({
                                 <div className="space-y-2 sm:col-span-2">
                                     <Label>Voice</Label>
                                     <VoiceSelectorModal
-                                        provider="Converso"
+                                        provider="dograh"
                                         value={dograh.voice}
                                         onChange={(voice) => setConverso({ ...dograh, voice })}
                                         allowManualInput={allowCustomVoice}

@@ -1,6 +1,6 @@
 /**
- * Dograh Widget
- * Embeddable voice & chat widget for Dograh agents
+ * Converso Widget
+ * Embeddable voice & chat widget for Converso agents
  * Version: 1.1.0
  */
 
@@ -83,7 +83,7 @@
     // Get token from script URL
     const script = document.currentScript || document.querySelector('script[src*="dograh-widget.js"]');
     if (!script) {
-      console.error('Dograh Widget: Script not found');
+      console.error('Converso Widget: Script not found');
       return;
     }
 
@@ -94,7 +94,7 @@
     const environment = scriptUrl.searchParams.get('environment');
 
     if (!token) {
-      console.error('Dograh Widget: No token found in script URL');
+      console.error('Converso Widget: No token found in script URL');
       return;
     }
 
@@ -127,7 +127,7 @@
       // assignment (init awaits a fetch), so anything already set is merged
       // back on top rather than overwritten.
       contextVariables: {
-        ...parseContextVariables(script.getAttribute('data-dograh-context')),
+        ...parseContextVariables(script.getAttribute('data-converso-context')),
         ...(state.config.contextVariables || {})
       }
     };
@@ -156,7 +156,7 @@
         workflowId: configData.workflow_id,
         widgetType: widgetType,
         embedMode: configData.settings?.embedMode || 'floating',
-        containerId: configData.settings?.containerId || 'dograh-inline-container',
+        containerId: configData.settings?.containerId || 'converso-inline-container',
         position: configData.position || DEFAULT_CONFIG.position,
         buttonColor: configData.settings?.buttonColor || '#10b981',
         buttonText: configData.settings?.buttonText || (widgetType === 'chat' ? 'Chat with Agent' : 'Talk to Agent'),
@@ -169,7 +169,7 @@
         forceTurnRelay: Boolean(configData.force_turn_relay)
       };
     } catch (error) {
-      console.error('Dograh Widget: Failed to fetch configuration', error);
+      console.error('Converso Widget: Failed to fetch configuration', error);
       return;
     }
 
@@ -182,7 +182,7 @@
         injectChatStyles();
         createInlineChatWidget();
       } else if (state.config.embedMode === 'headless') {
-        // No UI — the host page drives chat via the window.DograhWidget API.
+        // No UI — the host page drives chat via the window.ConversoWidget API.
       } else {
         injectStyles();
         injectChatStyles();
@@ -216,7 +216,7 @@
   async function startWidget(...args) {
     await init();
     if (!state.isInitialized) {
-      console.warn('Dograh Widget: Cannot start before initialization succeeds');
+      console.warn('Converso Widget: Cannot start before initialization succeeds');
       return;
     }
     return isChatWidget() ? startChat() : startCall(...args);
@@ -229,7 +229,7 @@
   async function endWidget(...args) {
     await init();
     if (!state.isInitialized) {
-      console.warn('Dograh Widget: Cannot end before initialization succeeds');
+      console.warn('Converso Widget: Cannot end before initialization succeeds');
       return;
     }
     return isChatWidget() ? endChatSession() : stopCall(...args);
@@ -243,7 +243,7 @@
     try {
       return JSON.parse(contextStr);
     } catch (e) {
-      console.warn('Dograh Widget: Invalid context variables', e);
+      console.warn('Converso Widget: Invalid context variables', e);
       return {};
     }
   }
@@ -266,7 +266,7 @@
    */
   function setContextVariables(vars) {
     if (!vars || typeof vars !== 'object' || Array.isArray(vars)) {
-      console.warn('Dograh Widget: setContext expects a plain object');
+      console.warn('Converso Widget: setContext expects a plain object');
       return { ...(state.config.contextVariables || {}) };
     }
 
@@ -276,7 +276,7 @@
     };
 
     if (isConversationActive()) {
-      console.warn('Dograh Widget: context set during a conversation applies to the next one');
+      console.warn('Converso Widget: context set during a conversation applies to the next one');
     }
 
     return { ...state.config.contextVariables };
@@ -428,7 +428,7 @@
   }
 
   /**
-   * Create headless widget (no UI — host page drives everything via window.DograhWidget API)
+   * Create headless widget (no UI — host page drives everything via window.ConversoWidget API)
    */
   function createHeadlessWidget() {
     const audio = document.createElement('audio');
@@ -462,7 +462,7 @@
     // Find container element
     const container = document.getElementById(state.config.containerId);
     if (!container) {
-      console.error(`Dograh Widget: Container element with id "${state.config.containerId}" not found`);
+      console.error(`Converso Widget: Container element with id "${state.config.containerId}" not found`);
       if (state.callbacks.onError) {
         state.callbacks.onError(new Error('Container element not found'));
       }
@@ -471,11 +471,11 @@
 
     // Clear container
     container.innerHTML = '';
-    container.className = 'dograh-inline-container';
+    container.className = 'converso-inline-container';
 
     // Add minimal inline styles
     const inlineStyles = `
-      .dograh-inline-container {
+      .converso-inline-container {
         min-height: 200px;
         padding: 20px;
         display: flex;
@@ -783,7 +783,7 @@
       await negotiate();
 
     } catch (error) {
-      console.error('Dograh Widget: Failed to start call', error);
+      console.error('Converso Widget: Failed to start call', error);
 
       // Release anything acquired before the failure so a retry starts clean.
       // getUserMedia may have succeeded before a later step (WebSocket /
@@ -856,12 +856,12 @@
     // configured — it would only 503. Deployments without coturn (OSS/local)
     // fall back to STUN.
     if (state.config.turnEnabled === false) {
-      console.log('Dograh Widget: TURN server disabled in server config, using STUN only');
+      console.log('Converso Widget: TURN server disabled in server config, using STUN only');
       return;
     }
 
     if (!state.sessionToken) {
-      console.warn('Dograh Widget: No session token available for TURN credentials');
+      console.warn('Converso Widget: No session token available for TURN credentials');
       return;
     }
 
@@ -914,7 +914,7 @@
     // fetch) leaves no ICE servers at all — no candidates, and no clue why.
     if (state.config.forceTurnRelay && iceServers.length === 0) {
       console.error(
-        'Dograh Widget: FORCE_TURN_RELAY is on but no TURN credentials are ' +
+        'Converso Widget: FORCE_TURN_RELAY is on but no TURN credentials are ' +
         'available — ICE has no candidates to gather and this call cannot connect.'
       );
     }
@@ -929,7 +929,7 @@
     // falling back to host/srflx.
     if (state.config.forceTurnRelay) {
       config.iceTransportPolicy = 'relay';
-      console.log('Dograh Widget: FORCE_TURN_RELAY is on — restricting ICE to relay candidates only');
+      console.log('Converso Widget: FORCE_TURN_RELAY is on — restricting ICE to relay candidates only');
     }
 
     state.pc = new RTCPeerConnection(config);
@@ -1705,7 +1705,7 @@
   function createInlineChatWidget() {
     const container = document.getElementById(state.config.containerId);
     if (!container) {
-      console.error(`Dograh Widget: Container element with id "${state.config.containerId}" not found`);
+      console.error(`Converso Widget: Container element with id "${state.config.containerId}" not found`);
       if (state.callbacks.onError) {
         state.callbacks.onError(new Error('Container element not found'));
       }
@@ -1748,7 +1748,7 @@
   function openInlineChatPanel() {
     const container = document.getElementById(state.config.containerId);
     if (!container) {
-      console.error(`Dograh Widget: Container element with id "${state.config.containerId}" not found`);
+      console.error(`Converso Widget: Container element with id "${state.config.containerId}" not found`);
       return false;
     }
 
@@ -1788,7 +1788,7 @@
    */
   async function startChat() {
     if (!isChatWidget()) {
-      console.warn('Dograh Widget: startChat() called on a voice widget');
+      console.warn('Converso Widget: startChat() called on a voice widget');
       return;
     }
     if (state.config.embedMode === 'inline' && !openInlineChatPanel()) {
@@ -1860,7 +1860,7 @@
       const completed = applyChatSession(data.chat_session);
       updateChatStatus(completed ? 'ended' : 'ready', completed ? 'Conversation ended.' : null);
     } catch (error) {
-      console.error('Dograh Widget: Failed to start chat', error);
+      console.error('Converso Widget: Failed to start chat', error);
       updateChatStatus('error', 'Could not start the chat.');
       if (state.callbacks.onError) {
         state.callbacks.onError(error);
@@ -1900,11 +1900,11 @@
     const trimmed = (text || '').trim();
     if (!trimmed) return null;
     if (!isChatWidget()) {
-      console.warn('Dograh Widget: sendMessage() called on a voice widget');
+      console.warn('Converso Widget: sendMessage() called on a voice widget');
       return null;
     }
     if (!state.sessionToken || state.chat.status === 'ended' || state.chat.status === 'expired') {
-      console.warn('Dograh Widget: no active chat session');
+      console.warn('Converso Widget: no active chat session');
       return null;
     }
     if (state.chat.status === 'waiting' || state.chat.status === 'starting') {
@@ -1968,7 +1968,7 @@
       }
       throw new Error(`Chat message failed: ${response.status}`);
     } catch (error) {
-      console.error('Dograh Widget: Failed to send message', error);
+      console.error('Converso Widget: Failed to send message', error);
       state.chat.pendingUserText = null;
       state.chat.draft = trimmed;
       updateChatStatus('ready', 'Message not sent — please try again.');
@@ -1992,7 +1992,7 @@
       return null;
     }
     if (!isChatWidget()) {
-      console.warn('Dograh Widget: endChat() called on a voice widget');
+      console.warn('Converso Widget: endChat() called on a voice widget');
       return null;
     }
     if (!state.sessionToken || state.chat.status === 'ended' || state.chat.status === 'expired') {
@@ -2045,7 +2045,7 @@
       }
       throw new Error(`Failed to end chat: ${response.status}`);
     } catch (error) {
-      console.error('Dograh Widget: Failed to end chat', error);
+      console.error('Converso Widget: Failed to end chat', error);
       state.chat.ending = false;
       updateChatStatus('ready', 'Could not end the chat. Please try again.');
       if (state.callbacks.onError) {
@@ -2078,7 +2078,7 @@
         state.chat.status = 'expired';
       }
     } catch (error) {
-      console.warn('Dograh Widget: chat resync failed', error);
+      console.warn('Converso Widget: chat resync failed', error);
     }
     return false;
   }
@@ -2227,7 +2227,7 @@
   }
 
   // Public API
-  window.DograhWidget = {
+  window.ConversoWidget = {
     // Core methods. In chat mode start() opens the chat, stop() only hides a
     // floating panel, and end() completes the server-side session.
     init: init,
@@ -2237,7 +2237,7 @@
     retry: retryCall,
 
     // Visitor context (voice and chat, every embed mode). Merges into whatever
-    // data-dograh-context supplied; applies to the next conversation started.
+    // data-converso-context supplied; applies to the next conversation started.
     setContext: setContextVariables,
     getContext: () => ({ ...(state.config.contextVariables || {}) }),
 
@@ -2278,7 +2278,7 @@
     // Initialize inline mode manually (for advanced use cases)
     initInline: (options) => {
       if (options.container) {
-        state.config.containerId = options.container.id || 'dograh-inline-container';
+        state.config.containerId = options.container.id || 'converso-inline-container';
       }
       state.config.embedMode = 'inline';
 

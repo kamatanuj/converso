@@ -6,7 +6,7 @@ function withConversoWidget(callback) {
     return;
   }
 
-  const script = document.getElementById('dograh-widget');
+  const script = document.getElementById('converso-widget');
   if (!script) {
     console.error('Converso embed script not found');
     return;

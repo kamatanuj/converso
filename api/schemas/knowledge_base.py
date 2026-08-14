@@ -67,6 +67,29 @@ class DocumentListResponseSchema(BaseModel):
     offset: int
 
 
+class FetchUrlRequestSchema(BaseModel):
+    """Request schema for fetching a URL and adding it to the knowledge base."""
+
+    url: str = Field(..., description="URL of the webpage to fetch and ingest")
+    retrieval_mode: str = Field(
+        default="chunked",
+        description="Retrieval mode: 'chunked' for vector search or 'full_document' for full text retrieval",
+    )
+    custom_metadata: Optional[Dict[str, Any]] = Field(
+        default=None, description="Optional custom metadata"
+    )
+
+
+class FetchUrlResponseSchema(BaseModel):
+    """Response schema for URL fetch operation."""
+
+    document_uuid: str = Field(..., description="Unique identifier for the document")
+    filename: str = Field(..., description="Generated filename from URL")
+    source_url: str = Field(..., description="The fetched URL")
+    processing_status: str = Field(..., description="Initial processing status")
+    content_length: int = Field(..., description="Length of extracted content in characters")
+
+
 class ChunkSearchRequestSchema(BaseModel):
     """Request schema for searching similar chunks."""
 

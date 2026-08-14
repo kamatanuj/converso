@@ -62,7 +62,7 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     const loadConfig = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await fetch('/api/config/version', { cache: 'no-store' });
+            const response = await fetch('/api/v1/config/version', { cache: 'no-store' });
             const data = await response.json();
             const backend = data.backend && typeof data.backend === 'object' ? data.backend : {};
             const backendStatus: BackendStatus = backend.status === 'reachable' ? 'reachable' : 'unreachable';

@@ -36,7 +36,7 @@ function createFetchMock(autoStart: boolean) {
                     settings: {
                         widgetType: 'chat',
                         embedMode: 'inline',
-                        containerId: 'dograh-inline-container',
+                        containerId: 'converso-inline-container',
                     },
                     auto_start: autoStart,
                 }),
@@ -99,7 +99,7 @@ describe('public embed widget chat lifecycle', () => {
         document.head.innerHTML = '';
         document.body.innerHTML = `
             <script src="http://widget.test/embed/dograh-widget.js?token=emb_TEST"></script>
-            <div id="dograh-inline-container"></div>
+            <div id="converso-inline-container"></div>
         `;
     });
 
@@ -233,7 +233,7 @@ describe('public embed widget chat lifecycle', () => {
                 settings: {
                     widgetType: 'chat',
                     embedMode: 'inline',
-                    containerId: 'dograh-inline-container',
+                    containerId: 'converso-inline-container',
                 },
                 auto_start: false,
             }),

@@ -1,5 +1,6 @@
 """API routes for knowledge base operations."""
 
+import tempfile
 import uuid
 from typing import Annotated, Optional
 
@@ -15,10 +16,13 @@ from api.schemas.knowledge_base import (
     DocumentResponseSchema,
     DocumentUploadRequestSchema,
     DocumentUploadResponseSchema,
+    FetchUrlRequestSchema,
+    FetchUrlResponseSchema,
     ProcessDocumentRequestSchema,
 )
 from api.sdk_expose import sdk_expose
 from api.services.auth.depends import get_user
+from api.services.knowledge_base.url_fetch import fetch_url_content
 from api.services.posthog_client import capture_event
 from api.services.storage import storage_fs
 from api.tasks.arq import enqueue_job
@@ -185,6 +189,143 @@ async def process_document(
         logger.error(f"Error processing document: {exc}")
         raise HTTPException(
             status_code=500, detail="Failed to process document"
+        ) from exc
+
+
+@router.post(
+    "/fetch-url",
+    response_model=FetchUrlResponseSchema,
+    summary="Fetch a webpage URL and add it to the knowledge base",
+)
+async def fetch_url(
+    request: FetchUrlRequestSchema,
+    user=Depends(get_user),
+):
+    """Fetch a webpage, extract its text content, and ingest it into the knowledge base.
+
+    This endpoint:
+    1. Fetches the URL and extracts clean text from the HTML
+    2. Saves the extracted text as a .txt file in S3/MinIO
+    3. Creates a document record with source_url set
+    4. Enqueues the background processing task (chunking + embeddings)
+
+    The document status will follow: 'pending' -> 'processing' -> 'completed' or 'failed'.
+
+    Access Control:
+    * All authenticated users can fetch URLs scoped to their organization.
+    """
+    import httpx
+
+    try:
+        # Step 1: Fetch URL and extract text
+        text, filename, content_type = await fetch_url_content(request.url)
+
+        if not text or len(text) < 50:
+            raise HTTPException(
+                status_code=422,
+                detail="Could not extract enough text from the page. "
+                       "It may be JavaScript-rendered or empty.",
+            )
+
+        # Step 2: Generate document UUID and S3 key
+        document_uuid = str(uuid.uuid4())
+        s3_key = f"knowledge_base/{user.selected_organization_id}/{document_uuid}/{filename}"
+
+        # Step 3: Upload extracted text to S3/MinIO
+        text_bytes = text.encode("utf-8")
+        uploaded = await storage_fs.acreate_file_from_bytes(
+            file_path=s3_key,
+            data=text_bytes,
+        )
+
+        if not uploaded:
+            raise HTTPException(
+                status_code=500,
+                detail="Failed to store extracted content in object storage.",
+            )
+
+        logger.info(
+            f"Stored URL content ({len(text_bytes)} bytes) at {s3_key} "
+            f"for document {document_uuid}"
+        )
+
+        # Step 4: Create document record with source_url
+        custom_metadata = request.custom_metadata or {}
+        custom_metadata["source_url"] = request.url
+        custom_metadata["s3_key"] = s3_key
+
+        document = await db_client.create_document(
+            organization_id=user.selected_organization_id,
+            created_by=user.id,
+            filename=filename,
+            file_size_bytes=len(text_bytes),
+            file_hash="",  # Will be computed by background task
+            mime_type="text/plain",
+            source_url=request.url,
+            custom_metadata=custom_metadata,
+            document_uuid=document_uuid,
+            retrieval_mode=request.retrieval_mode,
+        )
+
+        # Step 5: Enqueue background processing
+        await enqueue_job(
+            FunctionNames.PROCESS_KNOWLEDGE_BASE_DOCUMENT,
+            document.id,
+            s3_key,
+            user.selected_organization_id,
+            str(user.provider_id),
+            128,  # max_tokens (default)
+            request.retrieval_mode,
+        )
+
+        logger.info(
+            f"Created URL document {document_uuid} (id={document.id}) from {request.url} "
+            f"and enqueued processing, org {user.selected_organization_id}"
+        )
+
+        capture_event(
+            distinct_id=str(user.provider_id),
+            event=PostHogEvent.KNOWLEDGE_BASE_CREATED,
+            properties={
+                "document_id": document.id,
+                "document_uuid": document_uuid,
+                "filename": filename,
+                "source_url": request.url,
+                "retrieval_mode": request.retrieval_mode,
+                "organization_id": user.selected_organization_id,
+                "ingestion_method": "url_fetch",
+            },
+        )
+
+        return FetchUrlResponseSchema(
+            document_uuid=document_uuid,
+            filename=filename,
+            source_url=request.url,
+            processing_status="pending",
+            content_length=len(text),
+        )
+
+    except httpx.HTTPStatusError as exc:
+        logger.warning(f"URL fetch HTTP error for {request.url}: {exc.response.status_code}")
+        raise HTTPException(
+            status_code=502,
+            detail=f"Failed to fetch URL: HTTP {exc.response.status_code}",
+        ) from exc
+    except httpx.RequestError as exc:
+        logger.warning(f"URL fetch network error for {request.url}: {exc}")
+        raise HTTPException(
+            status_code=502,
+            detail=f"Network error fetching URL: {exc}",
+        ) from exc
+    except ValueError as exc:
+        logger.warning(f"URL fetch validation error for {request.url}: {exc}")
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.error(f"Error fetching URL {request.url}: {exc}")
+        raise HTTPException(
+            status_code=500, detail="Failed to fetch and process URL"
         ) from exc
 
 

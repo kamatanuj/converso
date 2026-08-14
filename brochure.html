@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            line-height: 1.4;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            font-size: 22px;
+            text-align: center;
+            margin-bottom: 5px;
+            color: #1a5276;
+        }
+        h2 {
+            font-size: 14px;
+            text-align: center;
+            font-weight: normal;
+            color: #555;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        h3 {
+            font-size: 13px;
+            color: #1a5276;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 3px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            font-style: italic;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        th {
+            background-color: #1a5276;
+            color: white;
+            padding: 6px 8px;
+            text-align: left;
+            font-size: 10px;
+        }
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #ddd;
+            font-size: 10px;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .label {
+            font-weight: bold;
+            width: 120px;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 8px;
+            color: #999;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+        ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 3px;
+            font-size: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Converso / Dograh: Commercial One-Pager</h1>
+    <h2>AI Voice Agent Platform — Build, Deploy, Scale in Minutes</h2>
+    <p class="subtitle">Turnkey solution for inbound & outbound voice AI agents with full telephony integration, knowledge base, and drag-and-drop workflow builder.</p>
+
+    <h3>Value Propositions</h3>
+    <table>
+        <tr>
+            <th class="label">For Whom</th>
+            <th>Key Benefit</th>
+        </tr>
+        <tr>
+            <td class="label">Enterprises & agencies</td>
+            <td>Reduce call-center overhead by 70%+ with always-on AI agents</td>
+        </tr>
+        <tr>
+            <td class="label">SMBs & startups</td>
+            <td>Launch a professional voice presence without a full engineering team</td>
+        </tr>
+        <tr>
+            <td class="label">Developers & integrators</td>
+            <td>Open API, drag-and-drop builder, and self-hostable — no vendor lock-in</td>
+        </tr>
+        <tr>
+            <td class="label">Compliance-focused teams</td>
+            <td>All data stays on your infrastructure — GDPR, HIPAA-ready by design</td>
+        </tr>
+    </table>
+
+    <h3>Use Cases</h3>
+    <ul>
+        <li><strong>Inbound customer support</strong> — Answer FAQs, route calls, collect customer details, reference knowledge base for product/spec answers</li>
+        <li><strong>Appointment scheduling</strong> — Confirm dates/times, send calendar invites via email, update CRM</li>
+        <li><strong>Lead qualification</strong> — Ask qualifying questions, capture name/email/phone, score leads, send follow-up email</li>
+        <li><strong>Debt collection / recovery</strong> — Confirm identity, propose payment plans, extract payment details, send email confirmation</li>
+        <li><strong>Outbound sales calls</strong> — Qualify prospects, book demos, update CRM, leave voicemail drops</li>
+        <li><strong>Survey & feedback calls</strong> — NPS scoring, collect comments, route complex issues to human agent</li>
+        <li><strong>Internal helpdesk</strong> — First-line triage, fetch SOP from knowledge base, escalate when needed</li>
+    </ul>
+
+    <h3>Platform Capabilities</h3>
+    <table>
+        <tr>
+            <th class="label">Feature</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td class="label">Workflow builder</td>
+            <td>Visual graph: Start Call → Agent Nodes → Edges → End Call. Drag-and-drop, no code.</td>
+        </tr>
+        <tr>
+            <td class="label">Knowledge base</td>
+            <td>Upload PDF/DOCX/TXT (≤5 MB). Two modes: Full Document or Chunked Search (vector embeddings).</td>
+        </tr>
+        <tr>
+            <td class="label">Template variables</td>
+            <td>{{caller_name}}, {{customer_name}}, {{current_time}}, custom variables from pre-call fetch or CSV.</td>
+        </tr>
+        <tr>
+            <td class="label">LLM agnostic</td>
+            <td>Configure any provider via API key — or use built-in support for Ollama, Grok, OpenAI, Anthropic, Google, Cohere.</td>
+        </tr>
+        <tr>
+            <td class="label">Telephony integration</td>
+            <td>Connect via webhook-based providers; inbound number receives calls; outbound calls placed from your pool.</td>
+        </tr>
+        <tr>
+            <td class="label">Variable extraction</td>
+            <td>Define variables (name, phone, email, boolean, number) with natural-language prompts. Stored in gathered_context for webhooks or post-call export.</td>
+        </tr>
+        <tr>
+            <td class="label">Global node</td>
+            <td>One shared prompt per workflow — persona, tone rules, compliance guardrails — prepended to every agent node.</td>
+        </tr>
+        <tr>
+            <td class="label">Edge conditions</td>
+            <td>LLM decides next node based on plain-language conditions (e.g., 'caller confirms identity').</td>
+        </tr>
+        <tr>
+            <td class="label">End-call logic</td>
+            <td>Mandatory lead capture (name, phone, email) before hang-up. Fallback: 'I'll have our specialist call you back.'</td>
+        </tr>
+        <tr>
+            <td class="label">Real-time interruption</td>
+            <td>Caller can interrupt agent mid-utterance — Allow Interruption toggle per node.</td>
+        </tr>
+        <tr>
+            <td class="label">Delayed start</td>
+            <td>0.1–10s pause after call connect (useful for outbound).</td>
+        </tr>
+        <tr>
+            <td class="label">API & webhooks</td>
+            <td>Trigger calls from your backend (POST /telephony/initiate-call), receive run records, transcripts, gathered data.</td>
+        </tr>
+        <tr>
+            <td class="label">Deployment options</td>
+            <td>Docker Compose (production), local dev, cloud host; all configs version-controlled; nginx reverse proxy with Let's Encrypt HTTPS.</td>
+        </tr>
+    </table>
+
+    <h3>Next Steps — Get Started in 3 Steps</h3>
+    <table>
+        <tr>
+            <th class="label">Step</th>
+            <th>What to Do</th>
+            <th>Time</th>
+        </tr>
+        <tr>
+            <td class="label">1. Sign up / Deploy</td>
+            <td>Deploy the Docker compose stack (60-second setup script) or self-host on your infra.</td>
+            <td>5 min</td>
+        </tr>
+        <tr>
+            <td class="label">2. Build your first agent</td>
+            <td>Use the drag-and-drop editor: create an inbound workflow, paste your agent persona, attach a knowledge-base doc (PDF/DOCX).</td>
+            <td>15 min</td>
+        </tr>
+        <tr>
+            <td class="label">3. Connect a number</td>
+            <td>Choose a telephony provider (Twilio, Vonage, etc.), link your inbound number to the workflow, test a call.</td>
+            <td>10 min</td>
+        </tr>
+        <tr>
+            <td class="label">4. Go live</td>
+            <td>Place a test inbound call, review the run record (transcript, variables, recording), iterate the prompt.</td>
+            <td>10 min</td>
+        </tr>
+        <tr>
+            <td class="label">5. Scale</td>
+            <td>Clone the workflow for multiple numbers, add outbound campaigns via CSV or API, set up webhooks to push data to your CRM.</td>
+            <td>Ongoing</td>
+        </tr>
+    </table>
+
+    <h3>Contact / More Information</h3>
+    <table>
+        <tr>
+            <th class="label">Documentation</th>
+            <td>docs.dograh.com / ui/public/docs-static/</td>
+        </tr>
+        <tr>
+            <th class="label">Dashboard</th>
+            <td>&lt;your-domain&gt; (your instance, e.g. https://converso.work)</td>
+        </tr>
+        <tr>
+            <th class="label">API Reference</th>
+            <td>&lt;your-domain&gt;/api/v1/openapi.json</td>
+        </tr>
+        <tr>
+            <th class="label">Support</th>
+            <td>support@converso.global (or your designated channel)</td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        © 2026 Converso AI. All rights reserved. Based on the open-source Dograh platform (BSD-2-Clause license). Features, pricing, and availability subject to change.
+    </div>
+</body>
+</html>

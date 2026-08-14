@@ -1,6 +1,6 @@
 'use client';
 
-import { FileText, Info, Upload, X } from 'lucide-react';
+import { FileText, Info, Link, Upload, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -31,6 +31,9 @@ export default function DocumentUpload({ onUploadSuccess }: DocumentUploadProps)
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [dragActive, setDragActive] = useState(false);
+  const [activeTab, setActiveTab] = useState<'file' | 'url'>('file');
+  const [urlInput, setUrlInput] = useState('');
+  const [urlDescription, setUrlDescription] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const ossNotice = isOSS ? (
@@ -78,6 +81,45 @@ export default function DocumentUpload({ onUploadSuccess }: DocumentUploadProps)
     setRetrievalMode('full_document');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
+    }
+  };
+
+  const fetchUrl = async () => {
+    if (!urlInput.trim()) {
+      toast.error('Please enter a URL');
+      return;
+    }
+    let url = urlInput.trim();
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      url = 'https://' + url;
+    }
+    setUploading(true);
+    setUploadProgress(25);
+    try {
+      const response = await fetch('/api/v1/knowledge-base/fetch-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url,
+          metadata: urlDescription.trim() ? { description: urlDescription.trim() } : undefined,
+        }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.detail || 'Failed to fetch URL');
+      }
+      const data = await response.json();
+      setUploadProgress(100);
+      toast.success(`URL fetched: ${data.document_uuid}. Processing started.`);
+      setUrlInput('');
+      setUrlDescription('');
+      onUploadSuccess();
+    } catch (error) {
+      logger.error('Error fetching URL:', error);
+      toast.error(error instanceof Error ? error.message : 'Failed to fetch URL');
+    } finally {
+      setUploading(false);
+      setUploadProgress(0);
     }
   };
 
@@ -245,6 +287,72 @@ export default function DocumentUpload({ onUploadSuccess }: DocumentUploadProps)
   return (
     <div className="space-y-4">
       {ossNotice}
+      {/* Tab Switcher */}
+      <div className="flex gap-2 border-b">
+        <button
+          className={`flex items-center gap-2 px-4 py-2 text-sm font-medium transition-colors ${
+            activeTab === 'file' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground hover:text-foreground'
+          }`}
+          onClick={() => setActiveTab('file')}
+        >
+          <Upload className="w-4 h-4" />
+          Upload File
+        </button>
+        <button
+          className={`flex items-center gap-2 px-4 py-2 text-sm font-medium transition-colors ${
+            activeTab === 'url' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground hover:text-foreground'
+          }`}
+          onClick={() => setActiveTab('url')}
+        >
+          <Link className="w-4 h-4" />
+          Fetch from URL
+        </button>
+      </div>
+
+      {/* URL Fetch Tab */}
+      {activeTab === 'url' && (
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">Website URL</Label>
+            <input
+              type="url"
+              placeholder="https://example.com/page"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              disabled={uploading}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-sm font-medium">Description (optional)</Label>
+            <input
+              type="text"
+              placeholder="What is this page about?"
+              value={urlDescription}
+              onChange={(e) => setUrlDescription(e.target.value)}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              disabled={uploading}
+            />
+          </div>
+          {uploading && (
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span>Fetching & processing...</span>
+                <span>{uploadProgress}%</span>
+              </div>
+              <Progress value={uploadProgress} />
+            </div>
+          )}
+          <Button onClick={fetchUrl} className="w-full" disabled={uploading || !urlInput.trim()}>
+            <Link className="w-4 h-4 mr-2" />
+            Fetch & Process
+          </Button>
+        </div>
+      )}
+
+      {/* File Upload Tab */}
+      {activeTab === 'file' && (
+        <>
       <input
         ref={fileInputRef}
         type="file"
@@ -301,6 +409,8 @@ export default function DocumentUpload({ onUploadSuccess }: DocumentUploadProps)
             Choose File
           </Button>
         </div>
+      )}
+        </>
       )}
     </div>
   );

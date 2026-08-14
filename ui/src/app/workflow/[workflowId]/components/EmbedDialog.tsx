@@ -236,7 +236,7 @@ export function EmbedDialog({
                             callToActionText,
                             size: "medium",
                             autoStart: false,
-                            containerId: embedMode === "inline" ? "dograh-inline-container" : undefined,
+                            containerId: embedMode === "inline" ? "converso-inline-container" : undefined,
                         },
                         usage_limit: null,
                         expires_in_days: null,
@@ -757,7 +757,7 @@ document.getElementById('talk-btn').addEventListener('click', () => {
                                             <div className="rounded-lg bg-muted/50 p-4">
                                                 <h4 className="font-medium mb-2">Integration Instructions</h4>
                                                 <ul className="text-sm space-y-2 text-muted-foreground">
-                                                    <li>• Add a div with id=&quot;dograh-inline-container&quot; where you want the widget</li>
+                                                    <li>• Add a div with id=&quot;converso-inline-container&quot; where you want the widget</li>
                                                     <li>• The widget will render inside this container</li>
                                                     <li>• You have full control over the container&apos;s styling</li>
                                                     {widgetType === "chat" ? (
@@ -776,7 +776,7 @@ document.getElementById('talk-btn').addEventListener('click', () => {
                                                     <h4 className="font-medium mb-2 text-blue-900 dark:text-blue-100">Example</h4>
                                                     <pre className="text-xs overflow-x-auto">
                                                         <code className="text-blue-800 dark:text-blue-200">{`<h2>Chat with Our Agent</h2>
-<div id="dograh-inline-container" style="min-height: 480px">
+<div id="converso-inline-container" style="min-height: 480px">
   <!-- Chat panel renders here; no extra JS needed -->
 </div>`}</code>
                                                     </pre>
@@ -801,7 +801,7 @@ document.getElementById('talk-btn').addEventListener('click', () => {
   return (
     <div className="my-8">
       <h2>Talk to Our Agent</h2>
-      <div id="dograh-inline-container" className="min-h-[400px]">
+      <div id="converso-inline-container" className="min-h-[400px]">
         {/* Widget renders here */}
       </div>
       <button
@@ -879,7 +879,7 @@ document.getElementById('talk-btn').addEventListener('click', () => {
                                             </p>
                                             <p className="text-xs text-muted-foreground">
                                                 To pass visitor details to the agent, edit the{" "}
-                                                <code className="text-xs">data-dograh-context</code> values above — or call{" "}
+                                                <code className="text-xs">data-converso-context</code> values above — or call{" "}
                                                 <code className="text-xs">{"window.ConversoWidget.setContext({ ... })"}</code> for
                                                 details your page learns later. Each one is available in your prompts as{" "}
                                                 <code className="text-xs">{"{{initial_context.page_url}}"}</code>.{" "}

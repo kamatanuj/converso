@@ -22,7 +22,7 @@ describe("headless chat embed example", () => {
 
     it("waits for the async widget script before registering callbacks", () => {
         document.body.innerHTML = `
-            <script id="dograh-widget"></script>
+            <script id="converso-widget"></script>
             <button id="open-chat"></button>
             <input id="chat-input" />
             <button id="send-btn"></button>
@@ -47,7 +47,7 @@ describe("headless chat embed example", () => {
         expect(onMessage).not.toHaveBeenCalled();
 
         (window as WidgetWindow).ConversoWidget = widget;
-        document.getElementById("dograh-widget")?.dispatchEvent(new Event("load"));
+        document.getElementById("converso-widget")?.dispatchEvent(new Event("load"));
 
         expect(onChatStateChange).toHaveBeenCalledOnce();
         expect(onMessage).toHaveBeenCalledOnce();

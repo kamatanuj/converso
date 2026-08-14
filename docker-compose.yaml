@@ -271,11 +271,12 @@ services:
       start_period: 60s
     networks:
       - app-network
+      - dograh_app-network
 
   ui:
     build:
-      context: ./ui
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ui/Dockerfile
     environment:
       # Bind the Next.js standalone server to all interfaces
       HOSTNAME: "0.0.0.0"
@@ -353,3 +354,6 @@ volumes:
 networks:
   app-network:
     driver: bridge
+  dograh_app-network:
+    external: true
+    name: dograh_app-network
